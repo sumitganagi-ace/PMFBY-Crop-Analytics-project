@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123b2b">
+<title>PMFBY | Crop Intelligence Dashboard</title>
+<link rel="preconnect" href="https://unpkg.com">
+<link rel="preconnect" href="https://{s}.tile.openstreetmap.org">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+ integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<style>
+:root{--green:#176b45;--green-dark:#123b2b;--green-soft:#eaf5ee;--ink:#18251f;--muted:#68766e;--line:#e3eae5;--bg:#f4f7f5;--white:#fff;--amber:#a96708;--amber-bg:#fff6e6;--red:#b83232;--red-bg:#fff0ef;--blue:#286b9b;--blue-bg:#edf6fc;--shadow:0 8px 28px rgba(22,55,38,.06)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,Segoe UI,Arial,sans-serif;line-height:1.5}
+.topbar{background:var(--green-dark);color:#fff;padding:15px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;position:sticky;top:0;z-index:1000;box-shadow:0 3px 15px #102b1d22}
+.brand{display:flex;align-items:center;gap:12px}.brand-mark{width:42px;height:42px;border-radius:12px;background:#ffffff1a;display:grid;place-items:center;font-size:23px}.brand h1{font-size:17px;margin:0;font-weight:750;letter-spacing:.2px}.brand p{margin:1px 0 0;color:#c9ded1;font-size:12px}.top-actions{display:flex;align-items:center;gap:10px}.top-pill{border:1px solid #ffffff38;color:#e6f2e9;border-radius:30px;padding:7px 12px;font-size:12px}
+.shell{max-width:1240px;margin:0 auto;padding:26px 22px 50px}.welcome{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:22px}.eyebrow{color:var(--green);font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase}.welcome h2{font-size:clamp(24px,3vw,32px);line-height:1.2;margin:5px 0 7px;letter-spacing:-.7px}.welcome p{margin:0;color:var(--muted);font-size:14px}.date-chip{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;color:var(--muted);font-size:12px;white-space:nowrap}
+.quick-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}.stat{background:var(--white);border:1px solid var(--line);border-radius:15px;padding:17px 18px;box-shadow:var(--shadow);min-width:0}.stat-top{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:12px}.stat-icon{width:34px;height:34px;border-radius:10px;background:var(--green-soft);display:grid;place-items:center;font-size:17px}.stat-value{font-size:25px;font-weight:800;letter-spacing:-.5px;margin-top:10px}.stat-foot{font-size:11px;color:var(--muted);margin-top:2px}
+.layout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(310px,.88fr);gap:18px;align-items:start}.stack{display:grid;gap:18px}.card{background:var(--white);border:1px solid var(--line);border-radius:17px;padding:21px;box-shadow:var(--shadow);min-width:0}.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:17px}.card-head h3{font-size:17px;margin:0;letter-spacing:-.2px}.card-head p{font-size:12px;color:var(--muted);margin:4px 0 0}.step{font-size:11px;font-weight:800;color:var(--green);background:var(--green-soft);padding:6px 9px;border-radius:30px;white-space:nowrap}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.field{margin-bottom:13px}.field.full{grid-column:1/-1}label{display:block;font-size:12px;font-weight:700;margin-bottom:6px;color:#34443a}input,select{width:100%;padding:11px 12px;border:1px solid #d9e2dc;border-radius:9px;background:#fff;color:var(--ink);font:inherit;font-size:13px;outline:none;transition:.18s}input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #176b4515}input[type=file]{padding:10px;background:#fbfdfb}input[type=file]::file-selector-button{border:0;border-radius:7px;background:var(--green-soft);color:var(--green);padding:8px 11px;margin-right:10px;font-weight:700;cursor:pointer}.hint{font-size:11px;color:var(--muted);margin:5px 0 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:9px;padding:11px 15px;font-weight:750;font-size:13px;cursor:pointer;transition:.18s;text-decoration:none}.btn:disabled{opacity:.55;cursor:not-allowed}.btn-primary{background:var(--green);color:#fff}.btn-primary:hover:not(:disabled){background:#105437;transform:translateY(-1px)}.btn-secondary{background:#eff5f1;color:var(--green);border:1px solid #dce9df}.btn-secondary:hover{background:#e4f0e8}.btn-dark{background:var(--green-dark);color:#fff}.btn-block{width:100%}.button-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}.gps-line{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-top:9px;min-height:20px}.dot{width:8px;height:8px;border-radius:50%;background:#aab6ad;display:inline-block}.dot.ok{background:#1b9b5c}.message{font-size:12px;margin-top:13px;min-height:18px}.success{color:#167044;font-weight:700}.warning{color:var(--amber);font-weight:700}.error{color:var(--red);font-weight:700}
+.preview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}.preview{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#f8faf8;min-width:0}.preview img{width:100%;height:88px;object-fit:cover;display:block}.preview span{display:block;padding:6px 7px;font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.map-wrap{height:260px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#eef3ef}#farmMap{height:100%;width:100%;z-index:1}.coordinates{font-size:11px;color:var(--muted);margin:10px 0 0;overflow-wrap:anywhere}.map-placeholder{height:100%;display:grid;place-items:center;color:var(--muted);font-size:12px;padding:20px;text-align:center}
+.weather-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.weather-tile{background:var(--blue-bg);border:1px solid #e1edf5;border-radius:11px;padding:13px}.weather-tile span{font-size:11px;color:#58748a}.weather-tile strong{display:block;font-size:22px;color:#205d86;margin-top:3px}.weather-time{font-size:11px;color:var(--muted);margin:11px 0 0}.weather-status{font-size:12px;color:var(--muted);margin:0 0 12px}
+.analysis-card{margin-top:18px}.analysis-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}.analysis-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}.mini-stat{background:#f7faf8;border:1px solid var(--line);border-radius:11px;padding:12px}.mini-stat span{display:block;font-size:10px;color:var(--muted)}.mini-stat strong{display:block;font-size:19px;margin-top:3px}
+.image-results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.image-card{border:1px solid var(--line);border-radius:13px;overflow:hidden;background:#fff;min-width:0}.image-card-img{width:100%;height:155px;object-fit:cover;background:#eef2ef;display:block}.image-card-body{padding:13px}.image-title{font-size:13px;font-weight:800;margin:0 0 7px;overflow-wrap:anywhere}.tag{display:inline-flex;padding:4px 8px;border-radius:30px;font-size:10px;font-weight:800;letter-spacing:.2px}.tag-healthy{background:var(--green-soft);color:#176b45}.tag-damaged{background:var(--red-bg);color:var(--red)}.tag-unknown{background:var(--amber-bg);color:var(--amber)}.metric-row{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted);margin-top:10px}.metric-row strong{color:var(--ink)}.meter{height:7px;border-radius:20px;background:#edf1ee;overflow:hidden;margin-top:6px}.meter>span{height:100%;display:block;background:var(--green);border-radius:20px}.damage-meter>span{background:#d18a22}.quality-box{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.quality-box p{font-size:11px;color:var(--muted);margin:5px 0}.quality-box ul{font-size:10px;color:var(--amber);padding-left:17px;margin:5px 0}.disclaimer{background:#fff8e9;border:1px solid #f3e5c4;border-radius:11px;padding:12px 14px;font-size:11px;color:#76531c;margin-top:15px}.empty-state{border:1px dashed #cbd8ce;border-radius:12px;padding:26px;text-align:center;color:var(--muted);font-size:12px;background:#fbfdfb}.report-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-top:15px;margin-top:15px;border-top:1px solid var(--line)}#reportMessage{font-size:11px;color:var(--muted);margin:0}.footer{text-align:center;color:#849087;font-size:10px;padding:24px 10px 0}
+.hidden{display:none!important}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.quick-stats{grid-template-columns:repeat(2,1fr)}.image-results{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.topbar{padding:12px 15px}.top-pill{display:none}.shell{padding:18px 12px 35px}.welcome{display:block}.date-chip{display:inline-block;margin-top:12px}.quick-stats{gap:9px}.stat{padding:13px}.stat-value{font-size:21px}.card{padding:16px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.image-results{grid-template-columns:1fr}.image-card-img{height:190px}.analysis-summary{grid-template-columns:repeat(2,1fr)}.preview-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.brand h1{font-size:14px}}
+@media print{.topbar,.welcome,.quick-stats,#farmForm,.button-row,.report-row,.footer{display:none!important}.shell{max-width:none;padding:0}.card{box-shadow:none;break-inside:avoid}.analysis-card{display:block!important}.image-results{grid-template-columns:repeat(2,1fr)}body{background:#fff}}
+</style>
+</head>
+<body>
+<header class="topbar">
+ <div class="brand"><div class="brand-mark">🌾</div><div><h1>PMFBY Crop Intelligence</h1><p>Farmer assessment workspace</p></div></div>
+ <div class="top-actions"><span class="top-pill">AI-assisted crop inspection</span><span class="top-pill">Prototype dashboard</span></div>
+</header>
+<main class="shell">
+ <section class="welcome">
+  <div><div class="eyebrow">Pradhan Mantri Fasal Bima Yojana · Analytics prototype</div><h2>Farm inspection dashboard</h2><p>Register farm details, capture its location and review image-based crop indicators.</p></div>
+  <div class="date-chip" id="todayLabel">Farm assessment workspace</div>
+ </section>
+ <section class="quick-stats" aria-label="Current assessment summary">
+  <div class="stat"><div class="stat-top"><span>Current farm ID</span><span class="stat-icon">🏡</span></div><div class="stat-value" id="statFarm">—</div><div class="stat-foot">Created after saving farm details</div></div>
+  <div class="stat"><div class="stat-top"><span>Images analyzed</span><span class="stat-icon">🖼️</span></div><div class="stat-value" id="statImages">0</div><div class="stat-foot">In the current assessment</div></div>
+  <div class="stat"><div class="stat-top"><span>Healthy predictions</span><span class="stat-icon">🌱</span></div><div class="stat-value" id="statHealthy">—</div><div class="stat-foot">Based on the AI model output</div></div>
+  <div class="stat"><div class="stat-top"><span>Average visible damage</span><span class="stat-icon">📊</span></div><div class="stat-value" id="statDamage">—</div><div class="stat-foot">Experimental image estimate</div></div>
+ </section>
+
+ <section class="layout">
+  <div class="stack">
+   <section class="card" id="farmDetails">
+    <div class="card-head"><div><h3>Farm details</h3><p>Enter the farmer and field information for this inspection.</p></div><span class="step">STEP 01</span></div>
+    <form id="farmForm">
+     <div class="form-grid">
+      <div class="field"><label for="mobile">Farmer mobile number</label><input type="tel" id="mobile" maxlength="10" inputmode="numeric" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile number" required></div>
+      <div class="field"><label for="farmName">Farm name</label><input type="text" id="farmName" maxlength="100" placeholder="e.g. North field" required></div>
+      <div class="field"><label for="crop">Select crop</label><select id="crop" required><option value="">Choose crop</option><option value="Paddy">Paddy</option><option value="Wheat">Wheat</option><option value="Maize">Maize</option></select><p class="hint">The current AI model has been trained for Paddy only.</p></div>
+      <div class="field"><label for="area">Land area (acres)</label><input type="number" id="area" min="0.01" max="100000" step="0.01" placeholder="e.g. 2.5" required></div>
+      <div class="field full"><label for="village">Village</label><input type="text" id="village" maxlength="100" placeholder="Enter village name" required></div>
+      <div class="field full"><label for="cropImages">Upload crop photographs</label><input type="file" id="cropImages" accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple required><p class="hint">Choose clear JPG, JPEG or PNG photographs. You can select multiple images.</p><div id="previewGrid" class="preview-grid"></div></div>
+     </div>
+     <div class="button-row"><button class="btn btn-secondary" type="button" id="gpsButton" onclick="captureGPS()">◎ Capture GPS location</button><button class="btn btn-primary" type="submit" id="saveButton">Save farm &amp; analyze images →</button></div>
+     <div class="gps-line"><span class="dot" id="gpsDot"></span><span id="gpsResult">GPS location not captured.</span></div>
+     <div id="message" class="message" role="status" aria-live="polite"></div>
+    </form>
+   </section>
+   <section class="card" id="mapCard">
+    <div class="card-head"><div><h3>Farm location</h3><p>Map marker from the GPS coordinates captured for this inspection.</p></div><span class="step">LOCATION</span></div>
+    <div class="map-wrap"><div id="farmMap"><div class="map-placeholder">Capture your farm's GPS location to display it on the map.</div></div></div>
+    <p class="coordinates" id="mapCoordinates">No coordinates captured yet.</p>
+   </section>
+  </div>
+
+  <div class="stack">
+   <section class="card">
+    <div class="card-head"><div><h3>Live farm weather</h3><p>Current weather context retrieved using farm GPS coordinates.</p></div><span class="step">WEATHER</span></div>
+    <p class="weather-status" id="weatherStatus">Capture GPS to retrieve local weather.</p>
+    <div class="weather-grid">
+     <div class="weather-tile"><span>Temperature</span><strong id="temperature">—</strong></div>
+     <div class="weather-tile"><span>Humidity</span><strong id="humidity">—</strong></div>
+     <div class="weather-tile"><span>Rainfall</span><strong id="rainfall">—</strong></div>
+     <div class="weather-tile"><span>Wind speed</span><strong id="windSpeed">—</strong></div>
+    </div>
+    <p class="weather-time" id="weatherTime">Weather observation time will appear here.</p>
+   </section>
+   <section class="card">
+    <div class="card-head"><div><h3>Assessment workflow</h3><p>What happens during a farm inspection.</p></div></div>
+    <div style="display:grid;gap:13px">
+     <div style="display:flex;gap:11px"><span class="step">01</span><div><b style="font-size:12px">Farm registration</b><div class="hint">Save farmer, crop, area and village details.</div></div></div>
+     <div style="display:flex;gap:11px"><span class="step">02</span><div><b style="font-size:12px">Location &amp; weather</b><div class="hint">Capture GPS and retrieve current weather context.</div></div></div>
+     <div style="display:flex;gap:11px"><span class="step">03</span><div><b style="font-size:12px">Image analysis</b><div class="hint">Check image quality and run preliminary AI prediction.</div></div></div>
+     <div style="display:flex;gap:11px"><span class="step">04</span><div><b style="font-size:12px">Inspection report</b><div class="hint">Generate a PDF summary for review and documentation.</div></div></div>
+    </div>
+   </section>
+  </div>
+ </section>
+
+ <section class="card analysis-card hidden" id="analysisSection">
+  <div class="card-head"><div><h3>AI crop analysis results</h3><p>Individual results for every uploaded image in this assessment.</p></div><span class="step">AI ANALYSIS</span></div>
+  <div class="analysis-toolbar"><div class="hint" id="analysisMeta">Analysis results will appear here after upload.</div><button type="button" class="btn btn-secondary" onclick="window.print()">Print dashboard summary</button></div>
+  <div class="analysis-summary">
+   <div class="mini-stat"><span>Total images</span><strong id="sumTotal">0</strong></div>
+   <div class="mini-stat"><span>Healthy predictions</span><strong id="sumHealthy">0</strong></div>
+   <div class="mini-stat"><span>Damaged predictions</span><strong id="sumDamaged">0</strong></div>
+   <div class="mini-stat"><span>Average confidence</span><strong id="sumConfidence">—</strong></div>
+  </div>
+  <div id="analysisResults" class="image-results"><div class="empty-state">No image analysis has been completed yet.</div></div>
+  <div class="disclaimer"><b>Important decision-support notice:</b> AI predictions and confidence values are preliminary model outputs. Visible-discoloration percentage is an experimental image-based indicator, not verified field damage, crop-loss percentage, insured acreage or compensation. The current model is trained for Paddy only. Results require field inspection and authorized human verification; this prototype does not approve official PMFBY claims.</div>
+  <div class="report-row"><div><b style="font-size:13px">Crop inspection report</b><p id="reportMessage">Complete image analysis to enable the PDF report.</p></div><button type="button" class="btn btn-primary" id="downloadReportButton" disabled onclick="downloadPDFReport()">↓ Download PDF report</button></div>
+ </section>
+ <footer class="footer">PMFBY Crop Intelligence · Academic prototype · AI-assisted evidence review, not an official claim decision system.</footer>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+"use strict";
+let farmMap = null, farmMarker = null;
+let latestWeather = {}, latestAnalyses = [], currentFarmId = null, currentFarmerMobile = "";
+let previewUrls = [];
+
+document.getElementById("todayLabel").textContent = new Intl.DateTimeFormat("en-IN",{dateStyle:"medium"}).format(new Date());
+
+function escapeHTML(value) {
+ return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function setMessage(id, text, type="") {
+ const el=document.getElementById(id); el.className=type; el.textContent=text;
+}
+function displayFarmMap(latitude, longitude) {
+ const mapEl=document.getElementById("farmMap");
+ document.getElementById("mapCoordinates").textContent=`Latitude: ${Number(latitude).toFixed(6)} | Longitude: ${Number(longitude).toFixed(6)}`;
+ if (!window.L) { mapEl.innerHTML='<div class="map-placeholder">Map library did not load. Check your internet connection. GPS coordinates are still captured.</div>'; return; }
+ if (!farmMap) {
+  mapEl.innerHTML="";
+  farmMap=L.map("farmMap").setView([latitude,longitude],16);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(farmMap);
+  farmMarker=L.marker([latitude,longitude]).addTo(farmMap);
+ } else { farmMap.setView([latitude,longitude],16); farmMarker.setLatLng([latitude,longitude]); }
+ farmMarker.bindPopup("Captured farm location").openPopup();
+ setTimeout(()=>farmMap.invalidateSize(),150);
+}
+async function captureGPS() {
+ const btn=document.getElementById("gpsButton");
+ if (!navigator.geolocation) {setMessage("gpsResult","GPS is not supported by this browser.","error");return;}
+ btn.disabled=true; document.getElementById("gpsDot").className="dot";
+ setMessage("gpsResult","Requesting your location...");
+ navigator.geolocation.getCurrentPosition(async pos=>{
+  const lat=pos.coords.latitude, lon=pos.coords.longitude;
+  document.getElementById("latitude")?.setAttribute("value",lat);
+  document.getElementById("longitude")?.setAttribute("value",lon);
+  // Set the actual form values (hidden inputs are created below for backend payload).
+  gpsLatitude=lat; gpsLongitude=lon;
+  document.getElementById("gpsDot").className="dot ok";
+  setMessage("gpsResult",`Location captured: ${lat.toFixed(5)}, ${lon.toFixed(5)}`,"success");
+  displayFarmMap(lat,lon); await fetchWeather(lat,lon); btn.disabled=false;
+ },err=>{
+  setMessage("gpsResult","Location error: "+err.message,"error");btn.disabled=false;
+ },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+}
+let gpsLatitude=null,gpsLongitude=null;
+
+async function fetchWeather(latitude,longitude) {
+ setMessage("weatherStatus","Fetching current weather...");
+ ["temperature","humidity","rainfall","windSpeed"].forEach(id=>document.getElementById(id).textContent="—");
+ try {
+  const response=await fetch(`/api/weather?latitude=${encodeURIComponent(latitude)}&longitude=${encodeURIComponent(longitude)}`);
+  const weather=await response.json();
+  if(!response.ok||weather.status!=="success") throw new Error(weather.message||"Weather information unavailable");
+  latestWeather={temperature:weather.temperature,humidity:weather.humidity,rainfall:weather.rainfall,wind_speed:weather.wind_speed,time:weather.time||""};
+  document.getElementById("temperature").textContent=weather.temperature!=null?weather.temperature+" °C":"Unavailable";
+  document.getElementById("humidity").textContent=weather.humidity!=null?weather.humidity+" %":"Unavailable";
+  document.getElementById("rainfall").textContent=weather.rainfall!=null?weather.rainfall+" mm":"Unavailable";
+  document.getElementById("windSpeed").textContent=weather.wind_speed!=null?weather.wind_speed+" km/h":"Unavailable";
+  setMessage("weatherStatus","Weather information retrieved successfully.","success");
+  document.getElementById("weatherTime").textContent="Observation time: "+(weather.time||"Not available");
+ } catch(err) {latestWeather={};setMessage("weatherStatus","Weather unavailable: "+err.message,"warning");document.getElementById("weatherTime").textContent="Weather could not be retrieved for this location.";}
+}
+
+const imageInput=document.getElementById("cropImages");
+imageInput.addEventListener("change",()=>{
+ previewUrls.forEach(URL.revokeObjectURL);previewUrls=[];
+ const grid=document.getElementById("previewGrid");grid.innerHTML="";
+ const files=Array.from(imageInput.files||[]);
+ if(files.length>20){imageInput.value="";setMessage("message","Please select up to 20 images per assessment.","warning");return;}
+ files.forEach(file=>{
+  if(!["image/jpeg","image/png"].includes(file.type)){setMessage("message","Only JPG, JPEG and PNG images are supported.","error");return;}
+  const url=URL.createObjectURL(file);previewUrls.push(url);
+  const item=document.createElement("div");item.className="preview";
+  const img=document.createElement("img");img.src=url;img.alt="Selected crop photograph";
+  const name=document.createElement("span");name.textContent=file.name;
+  item.append(img,name);grid.appendChild(item);
+ });
+ if(files.length) setMessage("message",`${files.length} image(s) selected and ready for upload.`);
+});
+
+function numberOrDash(value,suffix="") {const n=Number(value);return Number.isFinite(n)?n.toFixed(2)+suffix:"—";}
+function renderAnalysisCard(index,file,uploadData,quality,ai,damage) {
+ const prediction=String(ai.prediction||"UNAVAILABLE").toUpperCase();
+ const predictionClass=prediction==="HEALTHY"?"tag-healthy":prediction==="DAMAGED"?"tag-damaged":"tag-unknown";
+ const confidence=Number(ai.confidence);
+ const hasConfidence=Number.isFinite(confidence);
+ const damageValue=Number(damage.damage_percentage);
+ const hasDamage=damage.status==="success"&&Number.isFinite(damageValue);
+ const qualityIssues=Array.isArray(quality.issues)?quality.issues:[];
+ const card=document.createElement("article");card.className="image-card";
+ const img=document.createElement("img");img.className="image-card-img";img.alt="Uploaded crop image preview";
+ const localUrl=URL.createObjectURL(file);previewUrls.push(localUrl);img.src=localUrl;
+ const body=document.createElement("div");body.className="image-card-body";
+ const qualityLabel=quality.status==="success"?(quality.message||"Image quality acceptable"):(quality.message||"Review image quality");
+ body.innerHTML=`
+  <h4 class="image-title">Image ${index+1} · ${escapeHTML(uploadData.filename||file.name)}</h4>
+  <span class="tag ${predictionClass}">${escapeHTML(prediction)}</span>
+  <div class="metric-row"><span>Model confidence</span><strong>${hasConfidence?confidence.toFixed(2)+"%":"—"}</strong></div>
+  <div class="meter"><span style="width:${hasConfidence?Math.max(0,Math.min(100,confidence)):0}%"></span></div>
+  <div class="metric-row"><span>Estimated visible discoloration</span><strong>${hasDamage?damageValue.toFixed(2)+"%":"Unavailable"}</strong></div>
+  <div class="meter damage-meter"><span style="width:${hasDamage?Math.max(0,Math.min(100,damageValue)):0}%"></span></div>
+  <div class="quality-box">
+   <b style="font-size:11px">Image quality</b>
+   <p class="${quality.status==="success"?"success":"warning"}">${escapeHTML(qualityLabel)}</p>
+   <p>Resolution: ${escapeHTML(quality.width??"N/A")} × ${escapeHTML(quality.height??"N/A")}</p>
+   <p>Brightness: ${escapeHTML(quality.brightness??"N/A")} · Sharpness: ${escapeHTML(quality.sharpness??"N/A")}</p>
+   <p>Leaf pixels: ${escapeHTML(damage.detected_leaf_pixels??"N/A")} · Potential discolored pixels: ${escapeHTML(damage.detected_damaged_pixels??"N/A")}</p>
+   ${qualityIssues.length?`<ul>${qualityIssues.map(x=>`<li>${escapeHTML(x)}</li>`).join("")}</ul>`:'<p class="success">No image quality issues reported.</p>'}
+   ${damage.message?`<p>${escapeHTML(damage.message)}</p>`:""}
+  </div>`;
+ card.append(img,body);return card;
+}
+
+document.getElementById("farmForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+ const saveButton=document.getElementById("saveButton"),files=Array.from(imageInput.files||[]);
+ if(gpsLatitude==null||gpsLongitude==null){setMessage("message","Please capture GPS location before saving farm details.","error");return;}
+ if(!files.length){setMessage("message","Please select at least one crop image.","error");return;}
+ if(files.length>20){setMessage("message","Please select up to 20 images per assessment.","error");return;}
+ if(files.some(f=>!["image/jpeg","image/png"].includes(f.type))){setMessage("message","One or more files are not JPG, JPEG or PNG images.","error");return;}
+ const mobile=document.getElementById("mobile").value.trim();
+ const farm={farmer_mobile:mobile,farm_name:document.getElementById("farmName").value.trim(),crop:document.getElementById("crop").value,area:Number(document.getElementById("area").value),village:document.getElementById("village").value.trim(),latitude:Number(gpsLatitude),longitude:Number(gpsLongitude)};
+ latestAnalyses=[];currentFarmId=null;currentFarmerMobile="";
+ document.getElementById("downloadReportButton").disabled=true;document.getElementById("analysisSection").classList.add("hidden");
+ document.getElementById("analysisResults").innerHTML="";document.getElementById("reportMessage").textContent="Preparing report...";
+ saveButton.disabled=true;document.getElementById("gpsButton").disabled=true;
+ try{
+  setMessage("message","Saving farm details...");
+  const farmResponse=await fetch("/api/farms",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(farm)});
+  const farmData=await farmResponse.json();if(!farmResponse.ok)throw new Error(farmData.detail||"Farm saving failed");
+  const farmId=farmData.farm_id;currentFarmId=farmId;currentFarmerMobile=mobile;
+  document.getElementById("statFarm").textContent=farmId;
+  const section=document.getElementById("analysisSection");section.classList.remove("hidden");
+  const results=document.getElementById("analysisResults");results.innerHTML="";
+  let healthy=0,damaged=0,confidenceSum=0,confidenceCount=0,damageSum=0,damageCount=0,uploadedCount=0;
+  for(let i=0;i<files.length;i++){
+   const file=files[i];setMessage("message",`Uploading and analyzing image ${i+1} of ${files.length}...`);
+   const fd=new FormData();fd.append("file",file);fd.append("farm_id",farmId);fd.append("farmer_mobile",mobile);fd.append("latitude",String(gpsLatitude));fd.append("longitude",String(gpsLongitude));
+   const response=await fetch("/api/upload",{method:"POST",body:fd});const data=await response.json();
+   if(!response.ok)throw new Error(data.detail||`Image ${i+1} upload failed`);
+   uploadedCount++;
+   const quality=data.image_quality||{},ai=data.ai_analysis||{},damage=data.damage_analysis||{};
+   latestAnalyses.push({filename:data.filename||file.name,ai_analysis:ai,damage_analysis:damage,image_quality:quality});
+   const pred=String(ai.prediction||"").toUpperCase();if(pred==="HEALTHY")healthy++;if(pred==="DAMAGED")damaged++;
+   const conf=Number(ai.confidence);if(Number.isFinite(conf)){confidenceSum+=conf;confidenceCount++;}
+   const dmg=Number(damage.damage_percentage);if(damage.status==="success"&&Number.isFinite(dmg)){damageSum+=dmg;damageCount++;}
+   results.appendChild(renderAnalysisCard(i,file,data,quality,ai,damage));
+   document.getElementById("statImages").textContent=uploadedCount;
+   document.getElementById("statHealthy").textContent=healthy;
+   document.getElementById("statDamage").textContent=damageCount?(damageSum/damageCount).toFixed(2)+"%":"—";
+   document.getElementById("sumTotal").textContent=uploadedCount;
+   document.getElementById("sumHealthy").textContent=healthy;
+   document.getElementById("sumDamaged").textContent=damaged;
+   document.getElementById("sumConfidence").textContent=confidenceCount?(confidenceSum/confidenceCount).toFixed(2)+"%":"—";
+  }
+  document.getElementById("analysisMeta").textContent=`Farm ID ${farmId} · ${uploadedCount} image(s) analyzed · ${new Date().toLocaleString("en-IN")}`;
+  setMessage("message",`Success! Farm ID: ${farmId}. ${uploadedCount} image(s) uploaded and AI analyzed successfully.`,"success");
+  document.getElementById("downloadReportButton").disabled=latestAnalyses.length===0;
+  document.getElementById("reportMessage").textContent="Your PDF crop inspection report is ready to generate.";
+  section.scrollIntoView({behavior:"smooth",block:"start"});
+ }catch(err){
+  setMessage("message",err.message,"error");
+  if(latestAnalyses.length){document.getElementById("downloadReportButton").disabled=false;document.getElementById("reportMessage").textContent="A report can be generated for the images successfully analyzed.";}
+ }finally{saveButton.disabled=false;document.getElementById("gpsButton").disabled=false;}
+});
+
+async function downloadPDFReport(){
+ const button=document.getElementById("downloadReportButton");
+ if(!currentFarmId||!currentFarmerMobile||!latestAnalyses.length){setMessage("reportMessage","Please upload and analyze crop images first.","error");return;}
+ button.disabled=true;setMessage("reportMessage","Generating your PDF crop inspection report...");
+ try{
+  const response=await fetch("/api/generate-report",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/pdf"},body:JSON.stringify({farmer_mobile:currentFarmerMobile,farm_id:currentFarmId,analyses:latestAnalyses,weather:latestWeather})});
+  if(!response.ok){let msg="PDF report generation failed.";try{const data=await response.json();msg=data.detail||msg;}catch{}throw new Error(msg);}
+  const blob=await response.blob(),url=URL.createObjectURL(blob),link=document.createElement("a");
+  link.href=url;link.download=`PMFBY_Crop_Inspection_Report_Farm_${currentFarmId}.pdf`;document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);setMessage("reportMessage","PDF crop inspection report downloaded successfully.","success");
+ }catch(err){setMessage("reportMessage","Report error: "+err.message,"error");}
+ finally{button.disabled=false;}
+}
+</script>
+</body>
+</html>

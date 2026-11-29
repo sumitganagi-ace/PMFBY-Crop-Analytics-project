@@ -1,0 +1,183 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>PMFBY AI Crop Analytics</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f1;
+            margin: 0;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: auto;
+            background: white;
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            color: #176b35;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h3 {
+            color: #333;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 15px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            background: #176b35;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #10552a;
+        }
+
+        #result {
+            margin-top: 20px;
+            text-align: center;
+            color: #176b35;
+        }
+
+        .footer {
+            text-align: center;
+            color: #888;
+            margin-top: 25px;
+            font-size: 13px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>PMFBY AI Crop Analytics</h1>
+
+        <p class="subtitle">
+            AI Powered Crop Damage Assessment System
+        </p>
+
+        <h3>Upload Crop Photograph</h3>
+
+        <form id="uploadForm">
+
+            <input
+                type="file"
+                id="cropImage"
+                accept="image/jpeg,image/png"
+                required
+            >
+
+            <button type="submit">
+                Upload Crop Image
+            </button>
+
+        </form>
+
+        <div id="result"></div>
+
+        <div class="footer">
+            Crop Insurance Technology Project
+            <br>
+            5th Semester AIML
+        </div>
+
+    </div>
+
+    <script>
+
+        const form = document.getElementById("uploadForm");
+
+        form.addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const image =
+                document.getElementById("cropImage").files[0];
+
+            if (!image) {
+                alert("Please select an image");
+                return;
+            }
+
+            const formData = new FormData();
+
+            formData.append("file", image);
+
+            const result =
+                document.getElementById("result");
+
+            result.innerText = "Uploading image...";
+
+            try {
+
+                const response = await fetch("/api/upload", {
+                    method: "POST",
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.detail || "Upload failed");
+                }
+
+                result.innerText =
+                    data.message + " | File: " + data.filename;
+
+            }
+
+            catch(error) {
+
+                result.innerText = error.message;
+
+            }
+
+        });
+
+    </script>
+
+</body>
+
+</html>

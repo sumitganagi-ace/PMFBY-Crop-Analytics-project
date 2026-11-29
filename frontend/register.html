@@ -1,0 +1,169 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmer Registration | PMFBY</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef5ee;
+            margin: 0;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            text-align: center;
+            color: #176b35;
+        }
+
+        p {
+            text-align: center;
+            color: #666;
+        }
+
+        label {
+            display: block;
+            margin-top: 16px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 7px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 25px;
+            background: #176b35;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #10552a;
+        }
+
+        #message {
+            text-align: center;
+            margin-top: 18px;
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #176b35;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Farmer Registration</h1>
+    <p>PMFBY AI Crop Analytics System</p>
+
+    <form id="registerForm">
+
+        <label>Farmer Name</label>
+        <input type="text" id="name" required>
+
+        <label>Mobile Number</label>
+        <input type="tel" id="mobile"
+               pattern="[6-9][0-9]{9}"
+               maxlength="10" required>
+
+        <label>State</label>
+        <input type="text" id="state" required>
+
+        <label>District</label>
+        <input type="text" id="district" required>
+
+        <label>Village</label>
+        <input type="text" id="village" required>
+
+        <button type="submit">Register Farmer</button>
+
+    </form>
+
+    <div id="message"></div>
+
+    <a href="/" class="back">Back to Home</a>
+
+</div>
+
+<script>
+    const form = document.getElementById("registerForm");
+
+    form.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const farmer = {
+            name: document.getElementById("name").value,
+            mobile: document.getElementById("mobile").value,
+            state: document.getElementById("state").value,
+            district: document.getElementById("district").value,
+            village: document.getElementById("village").value
+        };
+
+        const message = document.getElementById("message");
+
+        message.innerText = "Registering farmer...";
+
+        try {
+            const response = await fetch("/api/register", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(farmer)
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.detail || "Registration failed");
+            }
+
+            message.style.color = "green";
+            message.innerText = data.message;
+
+            form.reset();
+
+        } catch (error) {
+            message.style.color = "red";
+            message.innerText = error.message;
+        }
+
+    });
+</script>
+
+</body>
+</html>
