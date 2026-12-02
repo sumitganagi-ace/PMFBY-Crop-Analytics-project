@@ -242,7 +242,7 @@ async def upload_crop_image(
     longitude: float = Form(...)
 ):
 
-    extension = Path(file.filename).suffix.lower()
+    extension = Path(file.filename or "").suffix.lower()
 
     if extension not in ALLOWED_EXTENSIONS:
         raise HTTPException(
@@ -250,11 +250,16 @@ async def upload_crop_image(
             detail="Only JPG, JPEG and PNG images allowed"
         )
 
+    if not -90 <= latitude <= 90 or not -180 <= longitude <= 180:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid GPS coordinates"
+        )
+
     connection = get_connection()
     file_path = None
 
     try:
-
         # Verify farm belongs to the farmer
         farm = connection.execute("""
             SELECT id FROM farms
@@ -272,7 +277,6 @@ async def upload_crop_image(
 
         # Generate unique filename
         filename = f"{uuid.uuid4().hex}{extension}"
-
         file_path = UPLOAD_DIR / filename
 
         # Save image
@@ -331,12 +335,10 @@ async def upload_crop_image(
         return {
             "status": "success",
             "message": "Crop image uploaded and analyzed successfully!",
-
             "farm_id": farm_id,
             "filename": filename,
             "latitude": latitude,
             "longitude": longitude,
-
             "image_quality": image_quality,
             "ai_analysis": crop_prediction,
             "damage_analysis": damage_analysis
@@ -373,7 +375,6 @@ def generate_report(request: ReportRequest):
     connection = get_connection()
 
     try:
-
         # Get farmer details
         farmer = connection.execute(
             "SELECT * FROM farmers WHERE mobile = ?",
@@ -407,19 +408,86 @@ def generate_report(request: ReportRequest):
                 detail="No crop image analysis results provided"
             )
 
+        # Get images actually stored for this farm and farmer
+        stored_images = connection.execute("""
+            SELECT filename FROM crop_images
+            WHERE farm_id = ? AND farmer_mobile = ?
+        """, (
+            request.farm_id,
+            request.farmer_mobile
+        )).fetchall()
+
+        valid_filenames = {
+            row["filename"] for row in stored_images
+        }
+
+        if not valid_filenames:
+            raise HTTPException(
+                status_code=400,
+                detail="No uploaded crop images found for this farm"
+            )
+
+        # Verify image filenames and paths
+        verified_analyses = []
+        upload_root = UPLOAD_DIR.resolve()
+
+        for analysis in request.analyses:
+
+            if not isinstance(analysis, dict):
+                raise HTTPException(
+                    status_code=400,
+                    detail="Invalid image analysis data"
+                )
+
+            filename = Path(
+                str(analysis.get("filename", ""))
+            ).name
+
+            if not filename or filename not in valid_filenames:
+                raise HTTPException(
+                    status_code=400,
+                    detail="An image does not belong to this farm"
+                )
+
+            image_path = (UPLOAD_DIR / filename).resolve()
+
+            if image_path.parent != upload_root or not image_path.is_file():
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"Uploaded image not found: {filename}"
+                )
+
+            updated_analysis = dict(analysis)
+            updated_analysis["filename"] = filename
+            updated_analysis["image_path"] = str(image_path)
+
+            verified_analyses.append(updated_analysis)
+
+        # Generate unique report ID
+        report_id = f"PMFBY-{uuid.uuid4().hex[:10].upper()}"
+
+        # Farm map link
+        latitude = farm["latitude"]
+        longitude = farm["longitude"]
+
+        map_url = (
+            f"https://www.openstreetmap.org/"
+            f"?mlat={latitude}&mlon={longitude}"
+            f"#map=16/{latitude}/{longitude}"
+        )
+
         # Prepare report information
         report_data = {
+            "report_id": report_id,
             "farmer": dict(farmer),
             "farm": dict(farm),
             "weather": request.weather,
-            "analyses": request.analyses
+            "analyses": verified_analyses,
+            "map_url": map_url
         }
 
         # Generate unique PDF filename
-        report_filename = (
-            f"crop_report_{uuid.uuid4().hex}.pdf"
-        )
-
+        report_filename = f"{report_id}.pdf"
         report_path = REPORT_DIR / report_filename
 
         # Generate PDF
